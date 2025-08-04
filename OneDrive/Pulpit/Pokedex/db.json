@@ -1,0 +1,18 @@
+{
+  "Users": [
+    {
+      "id": "1",
+      "name": "Jan",
+      "email": "jan@example.com",
+      "password": "haslo!2W",
+      "isLoggedIn": false
+    },
+    {
+      "name": "julia",
+      "email": "example@mail.com",
+      "password": "qwertyU!1",
+      "isLoggedIn": false,
+      "id": "flh02Vp"
+    }
+  ]
+}
