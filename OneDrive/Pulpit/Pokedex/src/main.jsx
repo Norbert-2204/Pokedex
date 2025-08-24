@@ -6,7 +6,7 @@ import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <SnackbarProvider maxSnack={1} autoHideDuration={3000}>
+    <SnackbarProvider maxSnack={2} autoHideDuration={3000}>
       <App />
     </SnackbarProvider>
   </StrictMode>

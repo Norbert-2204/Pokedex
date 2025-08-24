@@ -15,10 +15,11 @@ export const useFetch = (url) => {
             const details = await response.json();
 
             return {
+              id: details.id,
               name: details.name,
               img: details.sprites.front_default,
               weight: details.weight,
-              height: details.weight,
+              height: details.height,
               baseExperience: details.base_experience,
               abilities: details.abilities.map((a) => a.ability.name),
             };

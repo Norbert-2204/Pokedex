@@ -2,12 +2,12 @@ import {
   StyledInput,
   StyledLabel,
   StyledP,
-} from "../Styled Elements/StyledComponents";
+} from "../styled elements/StyledComponents";
 
-const RegisterInput = ({ errors, ...rest }) => {
+const RegisterInput = ({ errors, $input, $edit, $inputEdit, ...rest }) => {
   return (
-    <StyledLabel $input>
-      <StyledInput {...rest} />
+    <StyledLabel $input={$input} $edit={$edit}>
+      <StyledInput $inputEdit={$inputEdit} {...rest} />
       <StyledP $error>{errors}</StyledP>
     </StyledLabel>
   );

@@ -2,13 +2,13 @@ import {
   StyledDiv,
   StyledH3,
   StyledP,
-} from "../Styled Elements/StyledComponents";
+} from "../styled elements/StyledComponents";
 
-const PokeDetails = ({ greyed, title }) => {
+const PokeDetails = ({ greyed, title, $size }) => {
   return (
-    <StyledDiv $info>
-      <StyledP>{greyed}</StyledP>
-      <StyledH3>{title}</StyledH3>
+    <StyledDiv $noEvent $info>
+      <StyledP $info>{String(greyed).toLowerCase()}</StyledP>
+      <StyledH3 $size={$size}>{title}</StyledH3>
     </StyledDiv>
   );
 };

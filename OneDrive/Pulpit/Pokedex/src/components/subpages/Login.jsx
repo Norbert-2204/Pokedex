@@ -1,18 +1,20 @@
 import { useForm } from "react-hook-form";
-import { useLocaleFetch } from "../Custom Hooks/useLocaleFetch";
+import { useLocaleFetch } from "../custom hooks/useLocaleFetch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSnackbar } from "notistack";
 import { LoggedContext } from "../Context/LoggedInProvider";
 import * as z from "zod/v4";
 import {
   StyledDiv,
+  StyledForm,
   StyledH1,
   StyledInput,
   StyledLabel,
-} from "../Styled Elements/StyledComponents";
+} from "../styled elements/StyledComponents";
 import Button from "../Shared/Button";
 import capitalize from "../Utils/Capitalize";
 import { useNavigate } from "react-router-dom";
+import RegisterInput from "../Shared/RegisterInput";
 
 const url = "http://localhost:3001/Users";
 
@@ -24,11 +26,16 @@ const Login = () => {
   const navigate = useNavigate();
 
   const schema = z.object({
-    email: z.string(),
-    password: z.string(),
+    email: z.string().email("Wpisz poprawny email."),
+    password: z.string("Wpisz hasło"),
   });
 
-  const { register, handleSubmit, reset } = useForm({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       email: "",
@@ -39,7 +46,7 @@ const Login = () => {
   const onSubmit = async (local) => {
     const users = await fetchUsers(url);
     if (!users) {
-      enqueueSnackbar("Something went wrong with server", { variant: "error" });
+      enqueueSnackbar("Coś poszło nie tak z serwerem!", { variant: "error" });
       return;
     }
 
@@ -47,7 +54,7 @@ const Login = () => {
       (u) => u.email === local.email && u.password === local.password
     );
     if (!user) {
-      enqueueSnackbar("Invalid email or password", { variant: "error" });
+      enqueueSnackbar("Niepoprawny email lub hasło.", { variant: "error" });
       return;
     }
 
@@ -59,7 +66,7 @@ const Login = () => {
     navigate("/");
     reset();
 
-    enqueueSnackbar(`Login success! Welcome ${capitalize(user.name)}!`, {
+    enqueueSnackbar(`Logowanie powiodło się! Witaj ${capitalize(user.name)}!`, {
       variant: "success",
     });
   };
@@ -67,19 +74,23 @@ const Login = () => {
   return (
     <StyledDiv $register>
       <StyledH1>Login</StyledH1>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <StyledForm onSubmit={handleSubmit(onSubmit)}>
         <StyledLabel $login>
-          <StyledInput
+          <RegisterInput
+            $input
             $register
-            type="email"
+            type="text"
             {...register("email")}
             placeholder="Email"
+            errors={errors.email?.message}
           />
-          <StyledInput
+          <RegisterInput
+            $input
             $register
             type="password"
             {...register("password")}
             placeholder="Password"
+            errors={errors.password?.message}
           />
         </StyledLabel>
         <StyledLabel>
@@ -87,7 +98,7 @@ const Login = () => {
             Zaloguj
           </Button>
         </StyledLabel>
-      </form>
+      </StyledForm>
     </StyledDiv>
   );
 };

@@ -1,13 +1,15 @@
 import { useForm } from "react-hook-form";
-import { useLocaleFetch } from "../Custom Hooks/useLocaleFetch";
+import { useLocaleFetch } from "../custom hooks/useLocaleFetch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSnackbar } from "notistack";
+import { useNavigate } from "react-router-dom";
 import * as z from "zod/v4";
 import {
   StyledDiv,
+  StyledForm,
   StyledH1,
   StyledLabel,
-} from "../Styled Elements/StyledComponents";
+} from "../styled elements/StyledComponents";
 import RegisterInput from "../Shared/RegisterInput";
 import Button from "../Shared/Button";
 
@@ -16,21 +18,29 @@ const url = "http://localhost:3001/Users";
 const RegisterForm = () => {
   const { sendRequest } = useLocaleFetch("POST");
   const { enqueueSnackbar } = useSnackbar();
+  const navigate = useNavigate();
 
   const schema = z
     .object({
-      name: z.string().min(3, "Name must have at least 3 letters."),
-      email: z.string().email("Wrong email."),
+      name: z
+        .string()
+        .min(3, "Imię musi zawierać conajmniej 3 litery.")
+        .max(12, "Imię może zawierać maksymalnie 12 liter.")
+        .regex(
+          /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+$/,
+          "Imię może zawierać tylko litery."
+        ),
+      email: z.string().email("Błędny email."),
       password: z
         .string()
         .regex(
           /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,
-          "Password must be at least 8 characters long and include at least one uppercase letter, number and special character."
+          "Hasło musi zawierać minimum 8 znaków, dużą litere, cyfre i znak specjalny."
         ),
-      confirmPassword: z.string(),
+      confirmPassword: z.string("Wpisz hasło"),
     })
     .refine((data) => data.password === data.confirmPassword, {
-      message: "Password must match.",
+      message: "Hasło musi być takie samo.",
       path: ["confirmPassword"],
     });
 
@@ -57,7 +67,7 @@ const RegisterForm = () => {
 
       const emailExist = Users.some((user) => user.email === data.email);
       if (emailExist) {
-        enqueueSnackbar("This email already exist", { variant: "warning" });
+        enqueueSnackbar("Email już istnieje.", { variant: "warning" });
         resetField("email");
         return;
       }
@@ -67,11 +77,13 @@ const RegisterForm = () => {
         email: data.email,
         password: data.password,
         isLoggedIn: false,
+        editedPokemon: [],
       });
-      enqueueSnackbar("Registration successful!", { variant: "success" });
+      enqueueSnackbar("Zarejestrowano pomyślnie!", { variant: "success" });
       reset();
+      navigate("/Login");
     } catch (error) {
-      enqueueSnackbar(`Something went wrong with server: ${error.message}`, {
+      enqueueSnackbar(`Coś poszło nie tak z serwerem: ${error.message}`, {
         variant: "error",
       });
     }
@@ -79,42 +91,46 @@ const RegisterForm = () => {
 
   return (
     <StyledDiv $register>
-      <StyledH1>Register Account</StyledH1>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <StyledLabel $register>
+      <StyledH1>Zarejestruj się</StyledH1>
+      <StyledForm $smallScreen onSubmit={handleSubmit(onSubmit)}>
+        <StyledLabel $register $smallScreen>
           <RegisterInput
+            $input
             $register
             type="text"
             {...register("name")}
-            placeholder="Name"
+            placeholder="Imię"
             errors={errors.name?.message}
           />
           <RegisterInput
+            $input
             $register
-            type={"email"}
+            type={"text"}
             {...register("email")}
             placeholder="Email"
             errors={errors.email?.message}
           />
           <RegisterInput
+            $input
             $register
             type={"password"}
             {...register("password")}
-            placeholder="Password"
+            placeholder="Hasło"
             errors={errors.password?.message}
           />
           <RegisterInput
+            $input
             $register
             type={"password"}
             {...register("confirmPassword")}
-            placeholder="Repeat password"
+            placeholder="Powtórz hasło"
             errors={errors.confirmPassword?.message}
           />
         </StyledLabel>
         <Button type="submit" variant="contained" sx={{ width: 150 }}>
           Confirm
         </Button>
-      </form>
+      </StyledForm>
     </StyledDiv>
   );
 };
